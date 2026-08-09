@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>飲料品牌點餐</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body data-app-version="frontend-json-api-v1">
+
+  <header>
+    <button class="settingsBtn" id="settingsBtn" title="設定" type="button">⚙</button>
+    <div class="brand">飲料品牌點餐</div>
+    
+  </header>
+
+  <main>
+    <div class="brand-picker" id="brandPicker"></div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="menu" type="button">菜單</button>
+      <button class="tab-btn" data-tab="order" type="button">建立訂單</button>
+      <button class="tab-btn" data-tab="orders" type="button">訂單檢視</button>
+    </nav>
+
+    <section id="menu" class="panel active">
+      <div class="card">
+        <h2 id="menuTitle">菜單</h2>
+        <div id="menuList"></div>
+      </div>
+    </section>
+
+    <section id="order" class="panel">
+      <div class="card">
+        <h2>建立訂單</h2>
+
+        <div class="box form">
+          <div>
+            <label for="name">姓名</label>
+            <input id="name" placeholder="請輸入姓名">
+          </div>
+
+          <div class="full" id="orderMenuGroupWrap" style="display:none">
+            <label>菜單類型</label>
+            <div class="choiceGrid menu-group-buttons" id="orderMenuGroupChoices"></div>
+          </div>
+
+          <div>
+            <label for="drink">品項</label>
+            <select id="drink"></select>
+          </div>
+
+          <div id="sizeBox">
+            <label>尺寸</label>
+            <div class="choiceGrid" id="sizeChoices"></div>
+          </div>
+
+          <div>
+            <label>冷熱</label>
+            <div class="choiceGrid" id="tempChoices">
+              <button type="button" class="choice active" data-temp="冷">冷飲</button>
+              <button type="button" class="choice" data-temp="熱">熱飲</button>
+            </div>
+          </div>
+
+          <div id="iceWrap">
+            <label for="ice">冰塊</label>
+            <select id="ice"></select>
+          </div>
+
+          <div id="sugarWrap">
+            <label for="sugar">甜度</label>
+            <select id="sugar"></select>
+          </div>
+
+          <div class="full">
+            <label id="addonsLabel">加料</label>
+            <div class="addons" id="addons"></div>
+          </div>
+        </div>
+
+        <div class="box summary">
+          <h3>訂單摘要</h3>
+          <div class="row"><span>訂單名稱</span><b id="sGroup"></b></div>
+          <div class="row"><span>品牌</span><b id="sBrand"></b></div>
+          <div class="row"><span>姓名</span><b id="sName"></b></div>
+          <div class="row"><span>飲品</span><b id="sDrink"></b></div>
+          <div class="row"><span>尺寸</span><b id="sSize"></b></div>
+          <div class="row"><span>冷熱 / 冰塊</span><b id="sTemp"></b></div>
+          <div class="row"><span>甜度</span><b id="sSugar"></b></div>
+          <div class="row"><span>加料</span><b id="sAddons"></b></div>
+          <div class="row total"><span>總計</span><span id="sTotal">$0</span></div>
+
+          <div class="actions">
+            <button class="action" id="submit" type="button">送出訂單</button>
+            <button class="action" id="copy" type="button">複製訂單</button>
+            <button class="action" id="clear" type="button">清空</button>
+          </div>
+
+          <textarea id="text" readonly></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section id="orders" class="panel">
+      <div class="card">
+        <h2>訂單檢視</h2>
+
+        <div class="orderMode">
+          <button class="choice active" id="activeOrdersBtn" type="button">本次訂單</button>
+          <button class="choice" id="historyOrdersBtn" type="button">歷史訂單</button>
+        </div>
+
+        <div class="groupBanner" id="orderGroupBanner"></div>
+
+        <div class="stats">
+          <div class="stat">訂單數<strong id="cnt">0</strong></div>
+          <div class="stat">總杯數<strong id="cups">0</strong></div>
+          <div class="stat">總金額<strong id="sum">$0</strong></div>
+        </div>
+
+        <div class="orders-actions">
+          <button class="action" id="copyAll" type="button">複製全部訂單</button>
+          <button class="action danger" id="clearAll" type="button">清空訂單</button>
+          <button class="action" id="exportCsv" type="button">匯出訂單</button>
+          <button class="action danger" id="deleteWholeOrder" type="button">訂單刪除</button>
+          <button class="action" id="settleOrders" type="button">結算訂單</button>
+        </div>
+
+        <div id="orderList" class="empty">尚未載入訂單</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <h2>開團設定</h2>
+      <label for="orderGroupNameInput">訂單名稱</label>
+      <input id="orderGroupNameInput" placeholder="例如：8/5 CoCo 晚餐團">
+      <div id="settingsList"></div>
+      <div class="actions">
+        <button class="action" id="saveSettings" type="button">儲存設定</button>
+        <button class="action" id="closeSettings" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="confirmModal">
+    <div class="modal-card confirm-card">
+      <div class="confirm-head">
+        <div class="confirm-icon" id="confirmIcon">!</div>
+        <div>
+          <h2 id="confirmTitle">確認操作</h2>
+          <p id="confirmMessage">確定要繼續嗎？</p>
+        </div>
+      </div>
+      <div class="confirm-actions">
+        <button class="action ghost" id="confirmCancel" type="button">取消</button>
+        <button class="action danger solid" id="confirmOk" type="button">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="submitResultModal">
+    <div class="modal-card submit-result-card submit-window-card">
+      <div class="submit-window-titlebar">
+        <div class="submit-success-icon">✓</div>
+        <h2 id="submitResultTitle">訂單已送出</h2>
+      </div>
+      <div class="submit-window-body">
+        <div class="submit-result-summary" id="submitResultSummary"></div>
+        <div class="submit-result-actions">
+          <button class="action ghost" id="submitContinue" type="button">繼續點餐</button>
+          <button class="action edit-action" id="submitEdit" type="button">修改</button>
+          <button class="action primary" id="submitViewOrders" type="button">查看訂單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</body>
+</html>

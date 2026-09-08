@@ -482,17 +482,22 @@
       inset:0;
       z-index:20;
       padding:16px;
-      place-items:center;
+      align-items:flex-start;
+      justify-content:center;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
       background:rgba(0,0,0,.35);
     }
 
     .modal.show {
-      display:grid;
+      display:flex;
     }
 
     .modal-card {
       width:min(520px,100%);
       max-width:100%;
+      margin:auto 0;
       padding:20px;
       border:1px solid var(--line);
       border-radius:22px;

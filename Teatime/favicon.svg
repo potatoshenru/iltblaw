@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe4f0"/>
+      <stop offset="1" stop-color="#d8d4ff"/>
+    </linearGradient>
+    <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc9a5"/>
+      <stop offset="1" stop-color="#f69b8c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- soft badge background -->
+  <circle cx="32" cy="32" r="30" fill="url(#bg)"/>
+
+  <!-- straw and tiny heart -->
+  <path d="M38 19 45 7" fill="none" stroke="#6e5a88" stroke-linecap="round" stroke-width="4"/>
+  <path d="M45 7c2-3 7-2 7 1 0 4-5 6-7 8-2-2-7-4-7-8 0-3 5-4 7-1Z" fill="#ff8fa9" stroke="#6e5a88" stroke-linejoin="round" stroke-width="2"/>
+
+  <!-- rounded drink mascot -->
+  <path d="M15 24h34l-2 27c-1 6-7 9-15 9s-14-3-15-9z" fill="url(#drink)" stroke="#6e5a88" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M13 23c0-4 4-6 8-6h22c4 0 8 2 8 6v3H13z" fill="#b9a5ed" stroke="#6e5a88" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M18 25h28" fill="none" stroke="#eee8ff" stroke-linecap="round" stroke-width="3"/>
+
+  <!-- cute face -->
+  <circle cx="25" cy="37" r="2.5" fill="#51405f"/>
+  <circle cx="39" cy="37" r="2.5" fill="#51405f"/>
+  <path d="M30 43c1.5 1.5 2.5 1.5 4 0" fill="none" stroke="#51405f" stroke-linecap="round" stroke-width="2.5"/>
+  <path d="M18 41h4M42 41h4" stroke="#ff8096" stroke-linecap="round" stroke-width="2"/>
+
+  <!-- tapioca pearls -->
+  <circle cx="23" cy="50" r="3" fill="#705478"/>
+  <circle cx="32" cy="53" r="3" fill="#705478"/>
+  <circle cx="41" cy="50" r="3" fill="#705478"/>
+</svg>

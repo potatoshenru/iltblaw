@@ -3340,6 +3340,9 @@ var COCO_ADDON_OPTIONS = [{"name": "珍珠", "price": 10}, {"name": "粉角", "p
 var PEAK_ADDON_OPTIONS = [{"name": "琥珀珍珠", "price": 10}, {"name": "蕎麥珍珠", "price": 15}, {"name": "海鹽奶蓋", "price": 20}, {"name": "蕎麥奶蓋", "price": 20}, {"name": "菜燕", "price": 10}, {"name": "青茶凍", "price": 10}, {"name": "青茶婚貴", "price": 10}, {"name": "杏仁凍", "price": 10}];
 var PEAK_ICE_OPTIONS = ["正常冰", "少冰", "微冰", "去冰", "常溫", "溫熱"];
 var PEAK_SUGAR_OPTIONS = ["正常糖", "少糖", "半糖", "微糖", "一分糖", "無糖"];
+var PEAK_COVER_ICE_OPTIONS = ["少冰"];
+var PEAK_FRUIT_SUGAR_OPTIONS = ["正常糖", "少糖", "半糖", "微糖", "一分糖"];
+var PEAK_WINTER_DEW_SUGAR_OPTIONS = ["正常糖", "少糖", "半糖"];
 var YUPINDIAN_DRINK_ADDON_OPTIONS = [{"name": "珍珠", "price": 10}, {"name": "椰果", "price": 10}, {"name": "綠豆", "price": 10}, {"name": "西米露", "price": 10}, {"name": "仙草凍", "price": 10}, {"name": "茶凍", "price": 10}, {"name": "紅豆", "price": 15}, {"name": "蘆薈", "price": 15}, {"name": "紫米", "price": 15}, {"name": "冰淇淋", "price": 15}, {"name": "寒天", "price": 15}, {"name": "小芋圓", "price": 20}, {"name": "芋頭泥", "price": 20}];
 var YUPINDIAN_DESSERT_ADDON_OPTIONS = [{"name": "綠豆", "price": 10}, {"name": "花豆", "price": 10}, {"name": "珍珠", "price": 10}, {"name": "椰果", "price": 10}, {"name": "西米露", "price": 10}, {"name": "仙草凍", "price": 10}, {"name": "茶凍", "price": 10}, {"name": "冰淇淋", "price": 15}, {"name": "紅豆", "price": 15}, {"name": "寒天", "price": 15}, {"name": "花生", "price": 15}, {"name": "紫米", "price": 15}, {"name": "蘆薈", "price": 15}, {"name": "芋圓", "price": 20}, {"name": "小芋圓", "price": 20}, {"name": "湯圓", "price": 20}, {"name": "芋頭球", "price": 20}, {"name": "芋頭泥", "price": 20}];
 var YUPINDIAN_ADDON_OPTIONS = YUPINDIAN_DRINK_ADDON_OPTIONS;
@@ -3639,6 +3642,16 @@ function updateOrder_(id, clientOrder) {
   throw new Error('找不到訂單：' + id);
 }
 
+function peakIceOptions_(category, item) {
+  return category.name === '蓋' ? PEAK_COVER_ICE_OPTIONS : PEAK_ICE_OPTIONS;
+}
+
+function peakSugarOptions_(category, item) {
+  if (category.name === '果') return PEAK_FRUIT_SUGAR_OPTIONS;
+  if (category.name === '調' && item.name.indexOf('冬露') !== -1) return PEAK_WINTER_DEW_SUGAR_OPTIONS;
+  return PEAK_SUGAR_OPTIONS;
+}
+
 function normalizeOrder_(clientOrder) {
   var brandId = String(clientOrder.brandId || 'chahi');
   var brand = findBrand_(brandId);
@@ -3658,11 +3671,11 @@ function normalizeOrder_(clientOrder) {
   if (drinkInfo.item.only === 'cold') temp = '冷';
   if (drinkInfo.item.only === 'hot') temp = '熱';
 
-  var iceOptions = brandId === 'yupindian' ? YUPINDIAN_ICE_OPTIONS : (brandId === 'peaktea' ? PEAK_ICE_OPTIONS : ICE_OPTIONS);
+  var iceOptions = brandId === 'yupindian' ? YUPINDIAN_ICE_OPTIONS : (brandId === 'peaktea' ? peakIceOptions_(drinkInfo.category, drinkInfo.item) : ICE_OPTIONS);
   var ice = noIceSugar ? '' : (temp === '熱' ? '熱飲' : String(clientOrder.ice || iceOptions[0]));
   if (!noIceSugar && temp === '冷' && iceOptions.indexOf(ice) < 0) ice = iceOptions[0];
 
-  var sugarOptions = brandId === 'yupindian' ? YUPINDIAN_SUGAR_OPTIONS : (brandId === 'peaktea' ? PEAK_SUGAR_OPTIONS : (brandId === 'coco' ? COCO_SUGAR_OPTIONS : CHAHI_SUGAR_OPTIONS));
+  var sugarOptions = brandId === 'yupindian' ? YUPINDIAN_SUGAR_OPTIONS : (brandId === 'peaktea' ? peakSugarOptions_(drinkInfo.category, drinkInfo.item) : (brandId === 'coco' ? COCO_SUGAR_OPTIONS : CHAHI_SUGAR_OPTIONS));
   var sugar = noIceSugar ? '' : String(clientOrder.sugar || sugarOptions[0]);
   if (!noIceSugar && sugarOptions.indexOf(sugar) < 0) sugar = sugarOptions[0];
 

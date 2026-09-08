@@ -3334,6 +3334,9 @@ var DATA = [
     var PEAK_ADDONS = [{"name": "琥珀珍珠", "price": 10}, {"name": "蕎麥珍珠", "price": 15}, {"name": "海鹽奶蓋", "price": 20}, {"name": "蕎麥奶蓋", "price": 20}, {"name": "菜燕", "price": 10}, {"name": "青茶凍", "price": 10}, {"name": "青茶婚貴", "price": 10}, {"name": "杏仁凍", "price": 10}];
     var PEAK_ICE = ["正常冰", "少冰", "微冰", "去冰", "常溫", "溫熱"];
     var PEAK_SUGAR = ["正常糖", "少糖", "半糖", "微糖", "一分糖", "無糖"];
+    var PEAK_COVER_ICE = ["少冰"];
+    var PEAK_FRUIT_SUGAR = ["正常糖", "少糖", "半糖", "微糖", "一分糖"];
+    var PEAK_WINTER_DEW_SUGAR = ["正常糖", "少糖", "半糖"];
     var YUPINDIAN_DRINK_ADDONS = [{"name": "珍珠", "price": 10}, {"name": "椰果", "price": 10}, {"name": "綠豆", "price": 10}, {"name": "西米露", "price": 10}, {"name": "仙草凍", "price": 10}, {"name": "茶凍", "price": 10}, {"name": "紅豆", "price": 15}, {"name": "蘆薈", "price": 15}, {"name": "紫米", "price": 15}, {"name": "冰淇淋", "price": 15}, {"name": "寒天", "price": 15}, {"name": "小芋圓", "price": 20}, {"name": "芋頭泥", "price": 20}];
     var YUPINDIAN_DESSERT_ADDONS = [{"name": "綠豆", "price": 10}, {"name": "花豆", "price": 10}, {"name": "珍珠", "price": 10}, {"name": "椰果", "price": 10}, {"name": "西米露", "price": 10}, {"name": "仙草凍", "price": 10}, {"name": "茶凍", "price": 10}, {"name": "冰淇淋", "price": 15}, {"name": "紅豆", "price": 15}, {"name": "寒天", "price": 15}, {"name": "花生", "price": 15}, {"name": "紫米", "price": 15}, {"name": "蘆薈", "price": 15}, {"name": "芋圓", "price": 20}, {"name": "小芋圓", "price": 20}, {"name": "湯圓", "price": 20}, {"name": "芋頭球", "price": 20}, {"name": "芋頭泥", "price": 20}];
     var YUPINDIAN_ADDONS = YUPINDIAN_DRINK_ADDONS;
@@ -3580,13 +3583,41 @@ var DATA = [
 
     function sugarOptions() {
       if (brandId === 'yupindian') return YUPINDIAN_SUGAR;
-      if (brandId === 'peaktea') return PEAK_SUGAR;
+      if (brandId === 'peaktea') {
+        var item = currentItem();
+
+        if (item && item.category === '果') return PEAK_FRUIT_SUGAR;
+        if (item && item.category === '調' && item.name.indexOf('冬露') !== -1) return PEAK_WINTER_DEW_SUGAR;
+
+        return PEAK_SUGAR;
+      }
       return brandId === 'coco' ? COCO_SUGAR : CHAHI_SUGAR;
     }
 
     function iceOptions() {
       if (brandId === 'yupindian') return YUPINDIAN_ICE;
-      return brandId === 'peaktea' ? PEAK_ICE : ICE;
+      if (brandId === 'peaktea') {
+        var item = currentItem();
+        return item && item.category === '蓋' ? PEAK_COVER_ICE : PEAK_ICE;
+      }
+      return ICE;
+    }
+
+    function renderIceSugarOptions() {
+      var currentIce = $('ice').value;
+      var currentSugar = $('sugar').value;
+      var availableIce = iceOptions();
+      var availableSugar = sugarOptions();
+
+      $('ice').innerHTML = availableIce.map(function(x) {
+        return '<option>' + esc(x) + '</option>';
+      }).join('');
+      $('sugar').innerHTML = availableSugar.map(function(x) {
+        return '<option>' + esc(x) + '</option>';
+      }).join('');
+
+      $('ice').value = availableIce.indexOf(currentIce) !== -1 ? currentIce : availableIce[0];
+      $('sugar').value = availableSugar.indexOf(currentSugar) !== -1 ? currentSugar : availableSugar[0];
     }
 
     function api(action, payload) {
@@ -3749,10 +3780,7 @@ var DATA = [
       document.querySelectorAll('[data-pick]').forEach(function(btn) {
         btn.addEventListener('click', function() {
           $('drink').value = btn.dataset.pick;
-          selectedSize = '';
-          renderSizes();
-          renderAddons();
-          update();
+          syncDrinkSelection();
           switchTab('order');
         });
       });
@@ -3782,14 +3810,19 @@ var DATA = [
       }
 
       $('drink').innerHTML = html;
-      $('ice').innerHTML = iceOptions().map(function(x) { return '<option>' + esc(x) + '</option>'; }).join('');
-      $('sugar').innerHTML = sugarOptions().map(function(x, i) {
-        return '<option ' + (i === 0 ? 'selected' : '') + '>' + esc(x) + '</option>';
-      }).join('');
+      renderIceSugarOptions();
 
       selectedSize = '';
       renderSizes();
       renderAddons();
+    }
+
+    function syncDrinkSelection() {
+      selectedSize = '';
+      renderIceSugarOptions();
+      renderSizes();
+      renderAddons();
+      update();
     }
 
     function renderSizes() {
@@ -4423,9 +4456,14 @@ var DATA = [
       temp = String(order.temperature || '冷飲').replace('飲','');
 
       renderSizes();
+      renderIceSugarOptions();
 
-      $('ice').value = order.ice === '熱飲' ? iceOptions()[0] : order.ice;
-      $('sugar').value = order.sugar;
+      var availableIce = iceOptions();
+      var availableSugar = sugarOptions();
+      var requestedIce = order.ice === '熱飲' ? availableIce[0] : order.ice;
+
+      $('ice').value = availableIce.indexOf(requestedIce) !== -1 ? requestedIce : availableIce[0];
+      $('sugar').value = availableSugar.indexOf(order.sugar) !== -1 ? order.sugar : availableSugar[0];
 
       document.querySelectorAll('#addons input').forEach(function(input) {
         input.checked = (order.addons || []).some(function(addon) {
@@ -4739,12 +4777,7 @@ var DATA = [
       $(id).addEventListener('input', update);
     });
 
-    $('drink').addEventListener('input', function() {
-      selectedSize = '';
-      renderSizes();
-      renderAddons();
-      update();
-    });
+    $('drink').addEventListener('change', syncDrinkSelection);
 
     $('addons').addEventListener('change', update);
     $('submit').addEventListener('click', submitOrder);
